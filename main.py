@@ -27,8 +27,8 @@ from pathlib import Path
 # alternatives (hostage-negotiator snooze, smoke-alarm grudge, morning-
 # person regret) and kept for its concrete image and clean turn.
 REVIEW = (
-    "Five stars: it evicted me from a dream where I was rich at 6:47, "
-    "then sold me my own bed back in nine-minute installments."
+    "Five stars: at 6:47 it evicted me from a dream where I was rich, "
+    "then rented my own bed back to me in nine-minute installments."
 )
 
 MAX_CHARS = 140
@@ -54,6 +54,14 @@ def validate(line: str) -> None:
             raise ValueError(f"control character U+{ord(ch):04X} in review")
     if line != line.strip():
         raise ValueError("review has leading/trailing whitespace")
+    if "  " in line:
+        raise ValueError("review contains a double space")
+    if line[-1] not in ".!?":
+        raise ValueError("review must end with terminal punctuation")
+    # The gate counts characters, so also guard the UTF-8 byte length
+    # staying sane for a one-line blurb (no hidden multi-byte padding).
+    if len(line.encode("utf-8")) > MAX_CHARS * 4:
+        raise ValueError("review UTF-8 encoding is unexpectedly long")
 
 
 def output_path() -> Path:
